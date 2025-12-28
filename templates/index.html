@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseGen Review Analysis System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input[type="text"], input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .topic-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .topic-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .topic-count {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .reviews-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .review-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .review-rating {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .review-text {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .review-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .topic-badge {
+            background: #e0e7ff;
+            color: #667eea;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+                <h1>🎯 PulseGen Review Analysis System</h1>
+                <p>Google Play Store Review Analysis & Trend Detection</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 style="margin-bottom: 20px;">Start Analysis</h2>
+                <div class="form-group">
+                    <label for="app_url">Google Play Store App URL:</label>
+                    <input type="text" id="app_url" placeholder="https://play.google.com/store/apps/details?id=com.zomato.ordering" value="https://play.google.com/store/apps/details?id=com.zomato.ordering">
+                </div>
+                <div class="form-group">
+                    <label for="target_date">Target Date:</label>
+                    <input type="date" id="target_date" value="">
+                </div>
+                <button class="btn" onclick="startAnalysis()">Start Analysis</button>
+            </div>
+            
+            <div id="status" class="status"></div>
+            
+            <div id="results" class="results-section">
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('topics')">Topics</button>
+                    <button class="tab" onclick="showTab('reviews')">Reviews</button>
+                    <button class="tab" onclick="showTab('trends')">Trends</button>
+                </div>
+                
+                <div id="tab-topics" class="tab-content active">
+                    <h2>Extracted Topics</h2>
+                    <div id="topics-container" class="topics-grid"></div>
+                </div>
+                
+                <div id="tab-reviews" class="tab-content">
+                    <h2>Reviews</h2>
+                    <button class="btn" onclick="loadReviews()" style="margin-bottom: 20px;">Load Reviews</button>
+                    <div id="reviews-container" class="reviews-list"></div>
+                </div>
+                
+                <div id="tab-trends" class="tab-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h2 style="margin: 0;">Trend Analysis Report</h2>
+                            <p style="color: #666; margin: 5px 0 0 0;">
+                                <strong>Table Format:</strong> Rows = Topics | Columns = Dates (T-30 to T) | Cells = Frequency counts
+                            </p>
+                        </div>
+                        <button class="btn" id="download-csv-btn" onclick="downloadTrendsCSV()" style="display: none;">
+                            📥 Download CSV
+                        </button>
+                    </div>
+                    <div id="trends-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Set default date to today
+        document.getElementById('target_date').value = new Date().toISOString().split('T')[0];
+        
+        let currentAppUrl = null;
+        let currentTargetDate = null;
+        let processingInterval = null;
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+            statusDiv.style.display = 'block';
+        }
+        
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        async function startAnalysis() {
+            const appUrl = document.getElementById('app_url').value;
+            const targetDate = document.getElementById('target_date').value;
+            
+            if (!appUrl) {
+                showStatus('Please enter an app URL', 'error');
+                return;
+            }
+            
+            currentAppUrl = appUrl;
+            currentTargetDate = targetDate;
+            
+            showStatus('Starting analysis...', 'info');
+            
+            try {
+                const response = await fetch('/start_analysis', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        app_url: appUrl,
+                        target_date: targetDate
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus('Analysis started! Processing dates...', 'success');
+                    document.getElementById('results').style.display = 'block';
+                    processDates(targetDate);
+                } else {
+                    showStatus('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+        
+        async function processDates(targetDate) {
+            // Process last 30 days (1 month before target date to target date)
+            const endDate = new Date(targetDate);
+            const startDate = new Date(endDate);
+            startDate.setDate(startDate.getDate() - 30); // Last 30 days (1 month)
+            
+            let processed = 0;
+            let foundReviews = 0;
+            let currentDate = new Date(startDate); // Start from 30 days ago
+            
+            const totalDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+            
+            showStatus(`Processing ${totalDays} days (from ${startDate.toISOString().split('T')[0]} to ${endDate.toISOString().split('T')[0]})...`, 'info');
+            
+            // Process all 30 days
+            while (currentDate <= endDate) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                
+                showStatus(`[${processed + 1}/${totalDays}] Fetching reviews for ${dateStr} from Google Play Store...`, 'info');
+                
+                try {
+                    const response = await fetch('/process_date', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ date: dateStr })
+                    });
+                    
+                    const data = await response.json();
+                    processed++;
+                    
+                    if (data.status === 'success') {
+                        foundReviews += data.reviews_count;
+                        showStatus(`[${processed}/${totalDays}] Found ${data.reviews_count} reviews on ${dateStr}. Total: ${foundReviews} reviews`, 'success');
+                    } else if (data.status === 'no_reviews') {
+                        showStatus(`[${processed}/${totalDays}] No reviews found for ${dateStr}`, 'info');
+                    }
+                } catch (error) {
+                    console.error('Error processing date:', error);
+                    showStatus(`Error processing ${dateStr}: ${error.message}`, 'error');
+                }
+                
+                currentDate.setDate(currentDate.getDate() + 1); // Go to next day
+                
+                // Small delay to avoid overwhelming the server
+                await new Promise(resolve => setTimeout(resolve, 800));
+            }
+            
+            if (foundReviews > 0) {
+                showStatus(`Processing complete! Found ${foundReviews} reviews across ${totalDays} days. Loading results...`, 'success');
+                loadTopics();
+                loadReviews();
+                loadTrends();
+            } else {
+                showStatus('No reviews found for the selected date range. Please check the app URL or try a different date range.', 'error');
+            }
+        }
+        
+        async function loadTopics() {
+            try {
+                const response = await fetch('/get_topics');
+                const data = await response.json();
+                
+                const container = document.getElementById('topics-container');
+                container.innerHTML = '';
+                
+                if (data.topics && data.topics.length > 0) {
+                    // Get topic counts from trends
+                    let topicCounts = {};
+                    try {
+                        const trendsResponse = await fetch(`/get_trends?target_date=${currentTargetDate || new Date().toISOString().split('T')[0]}`);
+                        const trendsData = await trendsResponse.json();
+                        if (trendsData.data) {
+                            Object.keys(trendsData.data).forEach(topic => {
+                                let total = 0;
+                                if (trendsData.dates) {
+                                    trendsData.dates.forEach(date => {
+                                        total += trendsData.data[topic][date] || 0;
+                                    });
+                                }
+                                topicCounts[topic] = total;
+                            });
+                        }
+                    } catch (e) {
+                        console.log('Could not load topic counts');
+                    }
+                    
+                    data.topics.forEach(topic => {
+                        const count = topicCounts[topic.canonical_label] || 1;
+                        const card = document.createElement('div');
+                        card.className = 'topic-card';
+                        card.innerHTML = `
+                            <div class="topic-name">${topic.canonical_label}</div>
+                            <div class="topic-count">${count}</div>
+                            <div style="color: #666; font-size: 0.9em; margin-top: 8px;">Category: ${topic.category || 'General'}</div>
+                        `;
+                        container.appendChild(card);
+                    });
+                } else {
+                    container.innerHTML = '<div class="loading">No topics found yet. Process some dates first by clicking "Start Analysis".</div>';
+                }
+            } catch (error) {
+                console.error('Error loading topics:', error);
+            }
+        }
+        
+        function downloadTrendsCSV() {
+            const targetDate = currentTargetDate || new Date().toISOString().split('T')[0];
+            const url = `/download_trends_csv?target_date=${targetDate}`;
+            
+            // Create a temporary link and trigger download
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `trend_report_${targetDate}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function loadTrends() {
+            const targetDate = currentTargetDate || new Date().toISOString().split('T')[0];
+            const container = document.getElementById('trends-container');
+            const downloadBtn = document.getElementById('download-csv-btn');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading trend data...</div>';
+
+            try {
+                const response = await fetch(`/get_trends?target_date=${targetDate}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    container.innerHTML = '<div class="loading">' + data.error + '</div>';
+                    if (downloadBtn) {
+                        downloadBtn.style.display = 'none';
+                    }
+                    return;
+                }
+                
+                if (data.topics && data.topics.length > 0 && data.dates && data.dates.length > 0) {
+                    // Format dates to show only day (e.g., "Jun 1", "Jun 2")
+                    const formattedDates = data.dates.map(dateStr => {
+                        const date = new Date(dateStr);
+                        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                        return months[date.getMonth()] + ' ' + date.getDate();
+                    });
+                    
+                    let html = '<div style="overflow-x: auto;"><table style="min-width: 800px;"><thead><tr><th style="position: sticky; left: 0; background: #f8f9fa; z-index: 10;">Topic</th>';
+                    formattedDates.forEach(date => {
+                        html += `<th>${date}</th>`;
+                    });
+                    html += '</tr></thead><tbody>';
+                    
+                    // Sort topics by total frequency (descending)
+                    const topicTotals = {};
+                    data.topics.forEach(topic => {
+                        let total = 0;
+                        data.dates.forEach(date => {
+                            const count = data.data[topic] ? (data.data[topic][date] || 0) : 0;
+                            total += count;
+                        });
+                        topicTotals[topic] = total;
+                    });
+                    
+                    const sortedTopics = data.topics.sort((a, b) => (topicTotals[b] || 0) - (topicTotals[a] || 0));
+                    
+                    sortedTopics.forEach(topic => {
+                        html += `<tr><td style="position: sticky; left: 0; background: white; font-weight: 600;">${topic}</td>`;
+                        data.dates.forEach(date => {
+                            const count = data.data[topic] ? (data.data[topic][date] || 0) : 0;
+                            html += `<td style="text-align: center;">${count}</td>`;
+                        });
+                        html += '</tr>';
+                    });
+                    
+                    html += '</tbody></table></div>';
+                    container.innerHTML = html;
+                    // Show download button if we have data
+                    if (downloadBtn) {
+                        downloadBtn.style.display = 'block';
+                    }
+                } else {
+                    container.innerHTML = '<div class="loading">No trend data available yet. Process some dates first by clicking "Start Analysis".</div>';
+                    if (downloadBtn) {
+                        downloadBtn.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading trends:', error);
+                document.getElementById('trends-container').innerHTML = '<div class="loading">Error loading trends: ' + error.message + '</div>';
+                if (downloadBtn) {
+                    downloadBtn.style.display = 'none';
+                }
+            }
+        }
+        
+        async function loadReviews() {
+            const container = document.getElementById('reviews-container');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading all reviews organized by date and topics...</div>';
+            
+            try {
+                const response = await fetch('/get_reviews');
+                const data = await response.json();
+                
+                container.innerHTML = '';
+                
+                // Show total count
+                const totalCount = data.total_reviews || data.count || 0;
+                if (totalCount > 0) {
+                    const summaryDiv = document.createElement('div');
+                    summaryDiv.style.cssText = 'background: #e0e7ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #667eea;';
+                    summaryDiv.innerHTML = `<strong>Total Reviews Loaded: ${totalCount}</strong> (organized by date below)`;
+                    container.appendChild(summaryDiv);
+                }
+                
+                if (data.reviews_by_date && Object.keys(data.reviews_by_date).length > 0) {
+                    // Organize by date (most recent first)
+                    const sortedDates = Object.keys(data.reviews_by_date).sort().reverse();
+                    
+                    sortedDates.forEach(dateStr => {
+                        const reviews = data.reviews_by_date[dateStr];
+                        if (reviews && reviews.length > 0) {
+                            const dateSection = document.createElement('div');
+                            dateSection.style.marginBottom = '40px';
+                            dateSection.innerHTML = `<h3 style="color: #667eea; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea; font-size: 1.3em;">📅 ${dateStr} - ${reviews.length} review${reviews.length > 1 ? 's' : ''}</h3>`;
+                            
+                            reviews.forEach((review, index) => {
+                                const card = document.createElement('div');
+                                card.className = 'review-card';
+                                card.style.marginBottom = '15px';
+                                
+                                const topicsHtml = review.canonical_topics && review.canonical_topics.length > 0
+                                    ? `<div class="review-topics" style="margin-top: 12px;"><strong>Extracted Topics:</strong> ${review.canonical_topics.map(t => `<span class="topic-badge">${t}</span>`).join('')}</div>`
+                                    : '<div style="color: #999; font-style: italic; margin-top: 12px;">No topics extracted yet</div>';
+                                
+                                card.innerHTML = `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                        <div class="review-rating">⭐ ${review.rating || 'N/A'}/5</div>
+                                        <div style="color: #999; font-size: 0.9em;">Review #${index + 1}</div>
+                                    </div>
+                                    <div class="review-text" style="line-height: 1.6; margin-bottom: 10px;">${review.text || 'No text available'}</div>
+                                    ${topicsHtml}
+                                `;
+                                dateSection.appendChild(card);
+                            });
+                            
+                            container.appendChild(dateSection);
+                        }
+                    });
+                } else if (data.reviews && data.reviews.length > 0) {
+                    // Fallback to old format - show ALL reviews
+                    const summaryDiv = document.createElement('div');
+                    summaryDiv.style.cssText = 'background: #e0e7ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;';
+                    summaryDiv.innerHTML = `<strong>Total Reviews: ${data.reviews.length}</strong>`;
+                    container.appendChild(summaryDiv);
+                    
+                    data.reviews.forEach((review, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'review-card';
+                        card.style.marginBottom = '15px';
+                        
+                        const topicsHtml = review.canonical_topics && review.canonical_topics.length > 0
+                            ? `<div class="review-topics" style="margin-top: 12px;"><strong>Topics:</strong> ${review.canonical_topics.map(t => `<span class="topic-badge">${t}</span>`).join('')}</div>`
+                            : '<div style="color: #999; font-style: italic; margin-top: 12px;">No topics extracted yet</div>';
+                        
+                        card.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <div class="review-rating">⭐ ${review.rating || 'N/A'}/5</div>
+                                <div style="color: #999; font-size: 0.9em;">Date: ${review.date || 'N/A'} | Review #${index + 1}</div>
+                            </div>
+                            <div class="review-text" style="line-height: 1.6; margin-bottom: 10px;">${review.text || 'No text available'}</div>
+                            ${topicsHtml}
+                        `;
+                        container.appendChild(card);
+                    });
+                } else {
+                    container.innerHTML = '<div class="loading">No reviews found. Click "Start Analysis" to process reviews first.</div>';
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="loading">Error loading reviews: ' + error.message + '</div>';
+            }
+        }
+        
+        // Load topics on page load if available
+        window.onload = function() {
+            loadTopics();
+        };
+    </script>
+</body>
+</html>
+
